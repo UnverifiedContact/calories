@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('food_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('food_id')->constrained()->onDelete('cascade');
+            $table->foreignId('food_id')->constrained('foods')->onDelete('cascade');
             $table->float('quantity')->default(1);
             $table->date('consumed_at')->default(now());
             $table->timestamps();
