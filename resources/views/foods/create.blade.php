@@ -6,6 +6,42 @@
     <title>Add Food - Calorie Tracker</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e5e7eb;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --success-bg: #d1fae5;
+            --error-color: #ef4444;
+            --error-bg: #fee2e2;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #475569;
+            --accent-color: #60a5fa;
+            --accent-hover: #3b82f6;
+            --success-color: #34d399;
+            --success-bg: #064e3b;
+            --error-color: #f87171;
+            --error-bg: #7f1d1d;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,9 +50,10 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -26,30 +63,30 @@
         }
 
         .header {
-            background: white;
+            background: var(--bg-secondary);
             padding: 1.5rem 1rem;
             border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow);
             margin-bottom: 1rem;
         }
 
         .header h1 {
             font-size: 1.5rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text-primary);
             margin-bottom: 0.5rem;
         }
 
         .header p {
-            color: #64748b;
+            color: var(--text-secondary);
             font-size: 0.875rem;
         }
 
         .form-container {
-            background: white;
+            background: var(--bg-secondary);
             padding: 1.5rem;
             border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow);
         }
 
         .form-group {
@@ -59,7 +96,7 @@
         .form-group label {
             display: block;
             font-weight: 500;
-            color: #374151;
+            color: var(--text-primary);
             margin-bottom: 0.5rem;
             font-size: 0.875rem;
         }
@@ -67,15 +104,17 @@
         .form-group input {
             width: 100%;
             padding: 0.75rem;
-            border: 2px solid #e5e7eb;
+            border: 2px solid var(--border-color);
             border-radius: 0.5rem;
             font-size: 1rem;
             transition: border-color 0.2s;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
         }
 
         .form-group input:focus {
             outline: none;
-            border-color: #3b82f6;
+            border-color: var(--accent-color);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
@@ -90,19 +129,19 @@
         }
 
         .required {
-            color: #dc2626;
+            color: var(--error-color);
         }
 
         .optional-section {
             margin-top: 1.5rem;
             padding-top: 1.5rem;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid var(--border-color);
         }
 
         .optional-toggle {
             background: none;
             border: none;
-            color: #3b82f6;
+            color: var(--accent-color);
             font-size: 0.875rem;
             cursor: pointer;
             text-decoration: underline;
@@ -129,27 +168,27 @@
         }
 
         .btn-primary {
-            background: #3b82f6;
+            background: var(--accent-color);
             color: white;
         }
 
         .btn-primary:hover {
-            background: #2563eb;
+            background: var(--accent-hover);
         }
 
         .btn-secondary {
-            background: #6b7280;
-            color: white;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
             margin-top: 0.5rem;
         }
 
         .btn-secondary:hover {
-            background: #4b5563;
+            background: var(--border-color);
         }
 
         .success-message {
-            background: #d1fae5;
-            color: #065f46;
+            background: var(--success-bg);
+            color: var(--success-color);
             padding: 0.75rem;
             border-radius: 0.5rem;
             margin-bottom: 1rem;
@@ -157,8 +196,8 @@
         }
 
         .error-message {
-            background: #fee2e2;
-            color: #991b1b;
+            background: var(--error-bg);
+            color: var(--error-color);
             padding: 0.75rem;
             border-radius: 0.5rem;
             margin-bottom: 1rem;
@@ -166,8 +205,8 @@
         }
 
         .calories-display {
-            background: #f0f9ff;
-            color: #0c4a6e;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
             padding: 0.75rem;
             border-radius: 0.5rem;
             margin-top: 0.5rem;
@@ -185,8 +224,11 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Add Food</h1>
-            <p>Quickly add a new food item to your database</p>
+            <div>
+                <h1>Add Food</h1>
+                <p>Quickly add a new food item to your database</p>
+            </div>
+            <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a>
         </div>
 
         @if(session('success'))
@@ -261,6 +303,17 @@
     </div>
 
     <script>
+        // Initialize dark mode from localStorage (default to dark mode)
+        function initDarkMode() {
+            const isDarkMode = localStorage.getItem('darkMode') !== 'false'; // Default to true (dark mode)
+            
+            if (isDarkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+        }
+
         function toggleOptionalFields() {
             const fields = document.getElementById('optional-fields');
             const toggle = document.querySelector('.optional-toggle');
@@ -290,6 +343,11 @@
 
         // Auto-focus on name field
         document.getElementById('name').focus();
+
+        // Initialize dark mode on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+        });
     </script>
 </body>
 </html>

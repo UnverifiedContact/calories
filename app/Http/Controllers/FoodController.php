@@ -96,4 +96,12 @@ class FoodController extends Controller
 
         return response()->json($foods);
     }
+
+    /**
+     * Show settings page
+     */
+    public function settings()
+    {
+        return view('foods.settings');
+    }
 }

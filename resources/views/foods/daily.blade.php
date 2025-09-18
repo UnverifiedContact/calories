@@ -6,6 +6,38 @@
     <title>Daily Tracking - Calorie Tracker</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e5e7eb;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --success-bg: #d1fae5;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #475569;
+            --accent-color: #60a5fa;
+            --accent-hover: #3b82f6;
+            --success-color: #34d399;
+            --success-bg: #064e3b;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,9 +46,10 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -26,17 +59,17 @@
         }
 
         .header {
-            background: white;
+            background: var(--bg-secondary);
             padding: 1.5rem 1rem;
             border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow);
             margin-bottom: 1rem;
         }
 
         .header h1 {
             font-size: 1.5rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text-primary);
             margin-bottom: 1rem;
         }
 
@@ -49,14 +82,16 @@
         .date-picker input {
             flex: 1;
             padding: 0.75rem;
-            border: 2px solid #e5e7eb;
+            border: 2px solid var(--border-color);
             border-radius: 0.5rem;
             font-size: 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
         }
 
         .date-picker input:focus {
             outline: none;
-            border-color: #3b82f6;
+            border-color: var(--accent-color);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
@@ -74,21 +109,21 @@
         }
 
         .btn-primary {
-            background: #3b82f6;
+            background: var(--accent-color);
             color: white;
         }
 
         .btn-primary:hover {
-            background: #2563eb;
+            background: var(--accent-hover);
         }
 
         .btn-secondary {
-            background: #6b7280;
-            color: white;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
         }
 
         .btn-secondary:hover {
-            background: #4b5563;
+            background: var(--border-color);
         }
 
         .btn-small {
@@ -97,17 +132,17 @@
         }
 
         .totals-card {
-            background: white;
+            background: var(--bg-secondary);
             padding: 1.5rem;
             border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow);
             margin-bottom: 1rem;
         }
 
         .totals-title {
             font-size: 1.125rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text-primary);
             margin-bottom: 1rem;
         }
 
@@ -124,27 +159,27 @@
         .total-value {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #3b82f6;
+            color: var(--accent-color);
         }
 
         .total-label {
             font-size: 0.75rem;
-            color: #64748b;
+            color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
         .food-logs {
-            background: white;
+            background: var(--bg-secondary);
             border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow);
             overflow: hidden;
         }
 
         .food-logs-header {
             padding: 1rem;
-            background: #f8fafc;
-            border-bottom: 1px solid #e5e7eb;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -152,12 +187,12 @@
 
         .food-logs-title {
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text-primary);
         }
 
         .food-log-item {
             padding: 1rem;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 1rem;
@@ -174,18 +209,18 @@
 
         .food-name {
             font-weight: 500;
-            color: #0f172a;
+            color: var(--text-primary);
             margin-bottom: 0.25rem;
         }
 
         .food-details {
             font-size: 0.875rem;
-            color: #64748b;
+            color: var(--text-secondary);
         }
 
         .food-macros {
             font-size: 0.75rem;
-            color: #94a3b8;
+            color: var(--text-muted);
             margin-top: 0.25rem;
         }
 
@@ -196,24 +231,24 @@
         .calories-value {
             font-size: 1.125rem;
             font-weight: 600;
-            color: #3b82f6;
+            color: var(--accent-color);
         }
 
         .calories-label {
             font-size: 0.75rem;
-            color: #64748b;
+            color: var(--text-secondary);
         }
 
         .empty-state {
             padding: 3rem 1rem;
             text-align: center;
-            color: #64748b;
+            color: var(--text-secondary);
         }
 
         .empty-state h3 {
             font-size: 1.125rem;
             margin-bottom: 0.5rem;
-            color: #374151;
+            color: var(--text-primary);
         }
 
         .quick-add {
@@ -227,17 +262,17 @@
             width: 56px;
             height: 56px;
             border-radius: 50%;
-            background: #3b82f6;
+            background: var(--accent-color);
             color: white;
             border: none;
             font-size: 1.5rem;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            box-shadow: var(--shadow-lg);
             transition: all 0.2s;
         }
 
         .quick-add-btn:hover {
-            background: #2563eb;
+            background: var(--accent-hover);
             transform: scale(1.05);
         }
 
@@ -259,7 +294,7 @@
         }
 
         .modal-content {
-            background: white;
+            background: var(--bg-secondary);
             border-radius: 0.75rem;
             padding: 1.5rem;
             width: 90%;
@@ -278,7 +313,7 @@
         .modal-title {
             font-size: 1.25rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text-primary);
         }
 
         .close-btn {
@@ -286,7 +321,7 @@
             border: none;
             font-size: 1.5rem;
             cursor: pointer;
-            color: #64748b;
+            color: var(--text-secondary);
         }
 
         .form-group {
@@ -296,7 +331,7 @@
         .form-group label {
             display: block;
             font-weight: 500;
-            color: #374151;
+            color: var(--text-primary);
             margin-bottom: 0.5rem;
             font-size: 0.875rem;
         }
@@ -304,34 +339,37 @@
         .form-group input, .form-group select {
             width: 100%;
             padding: 0.75rem;
-            border: 2px solid #e5e7eb;
+            border: 2px solid var(--border-color);
             border-radius: 0.5rem;
             font-size: 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
         }
 
         .form-group input:focus, .form-group select:focus {
             outline: none;
-            border-color: #3b82f6;
+            border-color: var(--accent-color);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
         .search-results {
             max-height: 200px;
             overflow-y: auto;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--border-color);
             border-radius: 0.5rem;
             margin-top: 0.5rem;
+            background: var(--bg-secondary);
         }
 
         .search-result {
             padding: 0.75rem;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
             cursor: pointer;
             transition: background-color 0.2s;
         }
 
         .search-result:hover {
-            background: #f8fafc;
+            background: var(--bg-tertiary);
         }
 
         .search-result:last-child {
@@ -340,18 +378,18 @@
 
         .search-result-name {
             font-weight: 500;
-            color: #0f172a;
+            color: var(--text-primary);
         }
 
         .search-result-details {
             font-size: 0.75rem;
-            color: #64748b;
+            color: var(--text-secondary);
             margin-top: 0.25rem;
         }
 
         .success-message {
-            background: #d1fae5;
-            color: #065f46;
+            background: var(--success-bg);
+            color: var(--success-color);
             padding: 0.75rem;
             border-radius: 0.5rem;
             margin-bottom: 1rem;
@@ -385,6 +423,7 @@
             <div class="date-picker">
                 <input type="date" id="date-picker" value="{{ $date }}" onchange="changeDate()">
                 <a href="{{ route('foods.create') }}" class="btn btn-secondary">Add Food</a>
+                <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a>
             </div>
         </div>
 
@@ -491,6 +530,17 @@
     </div>
 
     <script>
+        // Initialize dark mode from localStorage (default to dark mode)
+        function initDarkMode() {
+            const isDarkMode = localStorage.getItem('darkMode') !== 'false'; // Default to true (dark mode)
+            
+            if (isDarkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+        }
+
         function changeDate() {
             const date = document.getElementById('date-picker').value;
             window.location.href = `{{ route('foods.daily') }}?date=${date}`;
@@ -573,6 +623,11 @@
             if (e.target === this) {
                 closeQuickAdd();
             }
+        });
+
+        // Initialize dark mode on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
         });
     </script>
 </body>
