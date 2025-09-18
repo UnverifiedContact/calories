@@ -1,61 +1,134 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Calorie Tracker - Laravel Food Tracking App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A minimal, mobile-first food tracking application built with Laravel 12. This MVP focuses on extremely fast and simple food entry with calorie and macronutrient tracking.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Add Food Screen
+- **Minimal form design** with essential fields visible by default
+- **Expandable optional fields** for macronutrients (carbs, sugars, protein)
+- **Real-time calorie conversion** from kilojoules (1 kcal ≈ 4.184 kJ)
+- **"Save & Add" functionality** for rapid multiple entries
+- **Mobile-first responsive design**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Daily Tracking Screen
+- **Calendar picker** for date selection
+- **Daily totals display** showing calories, kilojoules, and macronutrients
+- **Food log table** with detailed consumption tracking
+- **Quick-add modal** for logging existing foods
+- **Fractional quantity support** (e.g., 0.5 bottle, 2.5 slices)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Data Model
 
-## Learning Laravel
+### Foods Table
+- `id` - Primary key
+- `name` - Food name (required)
+- `unit_number` - Numeric portion per unit (required, default: 1)
+- `unit_type` - Unit of measure (required)
+- `kilojoules` - Energy per unit (required)
+- `carbs` - Carbohydrates per unit (optional)
+- `sugars` - Sugars per unit (optional)
+- `protein` - Protein per unit (optional)
+- `created_at`, `updated_at` - Timestamps
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Food Logs Table
+- `id` - Primary key
+- `food_id` - Foreign key to foods table
+- `quantity` - Number of units consumed (default: 1)
+- `consumed_at` - Date of consumption (default: today)
+- `created_at`, `updated_at` - Timestamps
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Installation
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd calories
+   ```
 
-## Laravel Sponsors
+2. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-### Premium Partners
+4. **Database setup**
+   ```bash
+   php artisan migrate
+   php artisan db:seed --class=FoodSeeder
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+5. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
 
-## Contributing
+6. **Access the application**
+   - Open your browser to `http://localhost:8000`
+   - The app will redirect to the daily tracking view
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Usage
 
-## Code of Conduct
+### Adding New Foods
+1. Click "Add Food" from the daily tracking screen
+2. Fill in the required fields:
+   - **Food Name**: What the food is (e.g., "Coca-Cola", "Apple")
+   - **Unit Number**: Numeric portion (e.g., 1, 0.5, 200)
+   - **Unit Type**: Unit of measure (e.g., "bottle", "slice", "grams")
+   - **Kilojoules**: Energy content per unit
+3. Optionally expand macronutrients for detailed tracking
+4. Click "Save & Add" to add the food and stay on the form
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Daily Tracking
+1. Use the calendar picker to select a date
+2. View daily totals for calories, kilojoules, and macronutrients
+3. See all logged foods for the selected date
+4. Use the "+" button for quick-add functionality
 
-## Security Vulnerabilities
+### Quick Add
+1. Click the floating "+" button on the daily tracking screen
+2. Search for existing foods by name
+3. Enter the quantity consumed
+4. Click "Add to Log" to record consumption
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Technical Details
+
+- **Framework**: Laravel 12
+- **Database**: SQLite (default)
+- **Frontend**: Vanilla JavaScript with responsive CSS
+- **Design**: Mobile-first with desktop enhancements
+- **Calorie Conversion**: 1 kcal = 4.184 kJ (stored as kJ, displayed as calories)
+
+## Sample Data
+
+The application comes with sample foods including:
+- Apple, Banana, Coca-Cola
+- White Bread, Chicken Breast, French Fries
+- Milk, Potato
+
+## Development
+
+### Running Tests
+```bash
+php artisan test
+```
+
+### Code Style
+```bash
+php artisan pint
+```
+
+### Database Reset
+```bash
+php artisan migrate:fresh --seed
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

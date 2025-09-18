@@ -1,7 +1,16 @@
 <?php
 
+use App\Http\Controllers\FoodController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('foods.daily');
+});
+
+Route::prefix('foods')->name('foods.')->group(function () {
+    Route::get('/add', [FoodController::class, 'create'])->name('create');
+    Route::post('/add', [FoodController::class, 'store'])->name('store');
+    Route::get('/daily', [FoodController::class, 'daily'])->name('daily');
+    Route::post('/log', [FoodController::class, 'log'])->name('log');
+    Route::get('/search', [FoodController::class, 'search'])->name('search');
 });

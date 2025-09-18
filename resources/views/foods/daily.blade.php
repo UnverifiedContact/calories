@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Tracking - Calorie Tracker</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-picker input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .date-picker input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .totals-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .totals-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        .totals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .total-item {
+            text-align: center;
+        }
+
+        .total-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .total-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .food-logs {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .food-logs-header {
+            padding: 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food-logs-title {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .food-log-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .food-log-item:last-child {
+            border-bottom: none;
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .food-details {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .food-macros {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        .food-calories {
+            text-align: right;
+        }
+
+        .calories-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #3b82f6;
+        }
+
+        .calories-label {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .empty-state {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .quick-add {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 50;
+        }
+
+        .quick-add-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            transition: all 0.2s;
+        }
+
+        .quick-add-btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-results {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .search-result {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-result:hover {
+            background: #f8fafc;
+        }
+
+        .search-result:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-name {
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .search-result-details {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                max-width: 600px;
+            }
+            
+            .quick-add {
+                position: static;
+                margin-top: 1rem;
+            }
+            
+            .quick-add-btn {
+                width: auto;
+                height: auto;
+                border-radius: 0.5rem;
+                padding: 0.75rem 1rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daily Tracking</h1>
+            <div class="date-picker">
+                <input type="date" id="date-picker" value="{{ $date }}" onchange="changeDate()">
+                <a href="{{ route('foods.create') }}" class="btn btn-secondary">Add Food</a>
+            </div>
+        </div>
+
+        @if(session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <div class="totals-card">
+            <div class="totals-title">Daily Totals</div>
+            <div class="totals-grid">
+                <div class="total-item">
+                    <div class="total-value">{{ $dailyTotals['calories'] }}</div>
+                    <div class="total-label">Calories</div>
+                </div>
+                <div class="total-item">
+                    <div class="total-value">{{ number_format($dailyTotals['kilojoules']) }}</div>
+                    <div class="total-label">Kilojoules</div>
+                </div>
+                @if($dailyTotals['carbs'] > 0)
+                <div class="total-item">
+                    <div class="total-value">{{ number_format($dailyTotals['carbs'], 1) }}</div>
+                    <div class="total-label">Carbs (g)</div>
+                </div>
+                @endif
+                @if($dailyTotals['protein'] > 0)
+                <div class="total-item">
+                    <div class="total-value">{{ number_format($dailyTotals['protein'], 1) }}</div>
+                    <div class="total-label">Protein (g)</div>
+                </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="food-logs">
+            <div class="food-logs-header">
+                <div class="food-logs-title">Food Log</div>
+                <div class="food-logs-count">{{ $foodLogs->count() }} items</div>
+            </div>
+
+            @if($foodLogs->count() > 0)
+                @foreach($foodLogs as $log)
+                <div class="food-log-item">
+                    <div class="food-info">
+                        <div class="food-name">{{ $log->food->name }}</div>
+                        <div class="food-details">
+                            {{ $log->quantity }} {{ $log->food->unit_type }}{{ $log->quantity != 1 ? 's' : '' }}
+                        </div>
+                        @if($log->food->carbs || $log->food->sugars || $log->food->protein)
+                        <div class="food-macros">
+                            @if($log->food->carbs) Carbs: {{ number_format($log->total_carbs, 1) }}g @endif
+                            @if($log->food->sugars) • Sugars: {{ number_format($log->total_sugars, 1) }}g @endif
+                            @if($log->food->protein) • Protein: {{ number_format($log->total_protein, 1) }}g @endif
+                        </div>
+                        @endif
+                    </div>
+                    <div class="food-calories">
+                        <div class="calories-value">{{ $log->total_calories }}</div>
+                        <div class="calories-label">calories</div>
+                    </div>
+                </div>
+                @endforeach
+            @else
+                <div class="empty-state">
+                    <h3>No food logged today</h3>
+                    <p>Start tracking your calories by adding food items.</p>
+                </div>
+            @endif
+        </div>
+
+        <div class="quick-add">
+            <button class="quick-add-btn" onclick="openQuickAdd()">+</button>
+        </div>
+    </div>
+
+    <!-- Quick Add Modal -->
+    <div class="modal" id="quick-add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Quick Add Food</div>
+                <button class="close-btn" onclick="closeQuickAdd()">&times;</button>
+            </div>
+            
+            <form id="quick-add-form">
+                @csrf
+                <div class="form-group">
+                    <label for="search-food">Search existing food</label>
+                    <input type="text" id="search-food" placeholder="Type food name..." onkeyup="searchFoods()">
+                    <div id="search-results" class="search-results" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" step="0.1" min="0.1" required>
+                </div>
+
+                <input type="hidden" id="selected-food-id" name="food_id">
+                <input type="hidden" name="consumed_at" value="{{ $date }}">
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add to Log</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function changeDate() {
+            const date = document.getElementById('date-picker').value;
+            window.location.href = `{{ route('foods.daily') }}?date=${date}`;
+        }
+
+        function openQuickAdd() {
+            document.getElementById('quick-add-modal').classList.add('show');
+            document.getElementById('search-food').focus();
+        }
+
+        function closeQuickAdd() {
+            document.getElementById('quick-add-modal').classList.remove('show');
+            document.getElementById('search-food').value = '';
+            document.getElementById('search-results').style.display = 'none';
+        }
+
+        function searchFoods() {
+            const query = document.getElementById('search-food').value;
+            const resultsDiv = document.getElementById('search-results');
+            
+            if (query.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            fetch(`{{ route('foods.search') }}?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(foods => {
+                    if (foods.length > 0) {
+                        resultsDiv.innerHTML = foods.map(food => `
+                            <div class="search-result" onclick="selectFood(${food.id}, '${food.name}', ${food.unit_number}, '${food.unit_type}')">
+                                <div class="search-result-name">${food.name}</div>
+                                <div class="search-result-details">${food.unit_number} ${food.unit_type} • ${Math.round(food.kilojoules / 4.184 * 10) / 10} cal</div>
+                            </div>
+                        `).join('');
+                        resultsDiv.style.display = 'block';
+                    } else {
+                        resultsDiv.innerHTML = '<div class="search-result">No foods found</div>';
+                        resultsDiv.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error searching foods:', error);
+                });
+        }
+
+        function selectFood(id, name, unitNumber, unitType) {
+            document.getElementById('selected-food-id').value = id;
+            document.getElementById('search-food').value = name;
+            document.getElementById('search-results').style.display = 'none';
+        }
+
+        document.getElementById('quick-add-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('{{ route("foods.log") }}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    throw new Error('Failed to log food');
+                }
+            })
+            .catch(error => {
+                console.error('Error logging food:', error);
+                alert('Failed to log food. Please try again.');
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('quick-add-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQuickAdd();
+            }
+        });
+    </script>
+</body>
+</html>
