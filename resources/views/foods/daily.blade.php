@@ -191,52 +191,51 @@
         }
 
         .food-log-item {
-            padding: 1rem;
+            padding: 0.5rem 1rem;
             border-bottom: 1px solid var(--border-color);
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 1rem;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
+            font-size: 0.875rem;
+            min-height: 2.5rem;
         }
 
         .food-log-item:last-child {
             border-bottom: none;
         }
 
+        .food-log-item:hover {
+            background: var(--bg-tertiary);
+        }
+
         .food-info {
             flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .food-name {
             font-weight: 500;
             color: var(--text-primary);
-            margin-bottom: 0.25rem;
         }
 
         .food-details {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        .food-macros {
             font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 0.25rem;
+            color: var(--text-secondary);
         }
 
         .food-calories {
             text-align: right;
+            margin-left: 1rem;
+            flex-shrink: 0;
         }
 
         .calories-value {
-            font-size: 1.125rem;
+            font-size: 0.875rem;
             font-weight: 600;
             color: var(--accent-color);
-        }
-
-        .calories-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
         }
 
         .empty-state {
@@ -396,6 +395,7 @@
             font-size: 0.875rem;
         }
 
+
         @media (min-width: 640px) {
             .container {
                 max-width: 600px;
@@ -419,10 +419,10 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Daily Tracking</h1>
+            {{-- <h1>Daily Tracking</h1> --}}
             <div class="date-picker">
                 <input type="date" id="date-picker" value="{{ $date }}" onchange="changeDate()">
-                <a href="{{ route('foods.create') }}" class="btn btn-secondary">Add Food</a>
+                <a href="{{ route('foods.create') }}" class="btn btn-secondary">Create New Food</a>
                 <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a>
             </div>
         </div>
@@ -461,29 +461,22 @@
 
         <div class="food-logs">
             <div class="food-logs-header">
-                <div class="food-logs-title">Food Log</div>
-                <div class="food-logs-count">{{ $foodLogs->count() }} items</div>
+                <div class="food-logs-title">Food Log ({{ $foodLogs->count() }} items)</div>
+                <button class="quick-add-btn" onclick="openQuickAdd()">+</button>
+                
             </div>
 
             @if($foodLogs->count() > 0)
                 @foreach($foodLogs as $log)
                 <div class="food-log-item">
                     <div class="food-info">
-                        <div class="food-name">{{ $log->food->name }}</div>
-                        <div class="food-details">
+                        <span class="food-name">{{ $log->food->name }}</span>
+                        <span class="food-details">
                             {{ $log->quantity }} {{ $log->food->unit_type }}{{ $log->quantity != 1 ? 's' : '' }}
-                        </div>
-                        @if($log->food->carbs || $log->food->sugars || $log->food->protein)
-                        <div class="food-macros">
-                            @if($log->food->carbs) Carbs: {{ number_format($log->total_carbs, 1) }}g @endif
-                            @if($log->food->sugars) • Sugars: {{ number_format($log->total_sugars, 1) }}g @endif
-                            @if($log->food->protein) • Protein: {{ number_format($log->total_protein, 1) }}g @endif
-                        </div>
-                        @endif
+                        </span>
                     </div>
                     <div class="food-calories">
-                        <div class="calories-value">{{ $log->total_calories }}</div>
-                        <div class="calories-label">calories</div>
+                        <span class="calories-value">{{ $log->total_calories }} cal</span>
                     </div>
                 </div>
                 @endforeach
@@ -496,7 +489,7 @@
         </div>
 
         <div class="quick-add">
-            <button class="quick-add-btn" onclick="openQuickAdd()">+</button>
+            {{-- <button class="quick-add-btn" onclick="openQuickAdd()">+</button> --}}
         </div>
     </div>
 

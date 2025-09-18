@@ -228,7 +228,7 @@
                 <h1>Add Food</h1>
                 <p>Quickly add a new food item to your database</p>
             </div>
-            <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a>
+            {{-- <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a> --}}
         </div>
 
         @if(session('success'))
@@ -298,7 +298,7 @@
                 <button type="submit" class="btn btn-primary">Save & Add</button>
             </form>
 
-            <a href="{{ route('foods.daily') }}" class="btn btn-secondary">View Daily Tracking</a>
+            {{-- <a href="{{ route('foods.daily') }}" class="btn btn-secondary">View Daily Tracking</a> --}}
         </div>
     </div>
 
