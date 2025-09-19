@@ -1,0 +1,7 @@
+#!/bin/sh
+
+# Run setup-vendor.sh only if vendor/ is missing
+if [ ! -d "vendor" ]; then
+    ../setup-vendor.sh
+fi
+
