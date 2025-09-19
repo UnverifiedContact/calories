@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Food;
 use App\Models\FoodLog;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,9 +13,11 @@ class FoodController extends Controller
     /**
      * Show the add food form
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('foods.create');
+        $date = $request->get('date', now()->format('Y-m-d'));
+        $energyUnit = Setting::get('energy_unit', 'calories');
+        return view('foods.create', compact('energyUnit', 'date'));
     }
 
     /**
@@ -26,13 +29,32 @@ class FoodController extends Controller
             'name' => 'required|string|max:255',
             'unit_number' => 'required|numeric|min:0.01',
             'unit_type' => 'required|string|max:255',
-            'kilojoules' => 'required|integer|min:1',
+            'energy_value' => 'required|numeric|min:0.1',
+            'energy_unit' => 'required|in:calories,kilojoules',
+            'calories_value' => 'nullable|numeric|min:0.1',
+            'kilojoules_value' => 'nullable|numeric|min:0.1',
             'carbs' => 'nullable|numeric|min:0',
             'sugars' => 'nullable|numeric|min:0',
             'protein' => 'nullable|numeric|min:0',
+        ], [
+            'energy_value.required' => 'Please enter an energy value in either calories or kilojoules.',
+            'energy_value.min' => 'Energy value must be at least 0.1.',
         ]);
 
-        $food = Food::create($validated);
+        // Use the energy_value (which contains kilojoules from JavaScript conversion)
+        $kilojoules = round($validated['energy_value']);
+
+        $foodData = [
+            'name' => $validated['name'],
+            'unit_number' => $validated['unit_number'],
+            'unit_type' => $validated['unit_type'],
+            'kilojoules' => $kilojoules,
+            'carbs' => $validated['carbs'],
+            'sugars' => $validated['sugars'],
+            'protein' => $validated['protein'],
+        ];
+
+        $food = Food::create($foodData);
 
         return redirect()->route('foods.create')
             ->with('success', 'Food added successfully!')
@@ -45,6 +67,7 @@ class FoodController extends Controller
     public function daily(Request $request)
     {
         $date = $request->get('date', now()->format('Y-m-d'));
+        $energyUnit = Setting::get('energy_unit', 'calories');
 
         $foodLogs = FoodLog::with('food')
             ->whereDate('consumed_at', $date)
@@ -60,7 +83,7 @@ class FoodController extends Controller
             'protein' => $foodLogs->sum('total_protein'),
         ];
 
-        return view('foods.daily', compact('foodLogs', 'dailyTotals', 'date'));
+        return view('foods.daily', compact('foodLogs', 'dailyTotals', 'date', 'energyUnit'));
     }
 
     /**
@@ -98,10 +121,44 @@ class FoodController extends Controller
     }
 
     /**
+     * Get existing unit types for combobox
+     */
+    public function getUnits(Request $request)
+    {
+        $query = $request->get('q', '');
+
+        $units = Food::select('unit_type')
+            ->distinct()
+            ->where('unit_type', 'like', "%{$query}%")
+            ->orderBy('unit_type')
+            ->limit(20)
+            ->pluck('unit_type');
+
+        return response()->json($units);
+    }
+
+    /**
      * Show settings page
      */
-    public function settings()
+    public function settings(Request $request)
     {
-        return view('foods.settings');
+        $date = $request->get('date', now()->format('Y-m-d'));
+        $energyUnit = Setting::get('energy_unit', 'calories');
+        return view('foods.settings', compact('energyUnit', 'date'));
+    }
+
+    /**
+     * Update settings
+     */
+    public function updateSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'energy_unit_value' => 'required|in:calories,kilojoules',
+        ]);
+
+        Setting::set('energy_unit', $validated['energy_unit_value']);
+
+        return redirect()->route('foods.settings')
+            ->with('success', 'Energy unit preference updated!');
     }
 }

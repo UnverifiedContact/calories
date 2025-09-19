@@ -422,8 +422,8 @@
             {{-- <h1>Daily Tracking</h1> --}}
             <div class="date-picker">
                 <input type="date" id="date-picker" value="{{ $date }}" onchange="changeDate()">
-                <a href="{{ route('foods.create') }}" class="btn btn-secondary">Create New Food</a>
-                <a href="{{ route('foods.settings') }}" class="btn btn-secondary">⚙️</a>
+                <a href="{{ route('foods.create', ['date' => $date]) }}" class="btn btn-secondary">Create New Food</a>
+                <a href="{{ route('foods.settings', ['date' => $date]) }}" class="btn btn-secondary">⚙️</a>
             </div>
         </div>
 
@@ -437,12 +437,30 @@
             <div class="totals-title">Daily Totals</div>
             <div class="totals-grid">
                 <div class="total-item">
-                    <div class="total-value">{{ $dailyTotals['calories'] }}</div>
-                    <div class="total-label">Calories</div>
+                    <div class="total-value">
+                        @if($energyUnit === 'calories')
+                            {{ $dailyTotals['calories'] }}
+                        @else
+                            {{ number_format($dailyTotals['kilojoules']) }}
+                        @endif
+                    </div>
+                    <div class="total-label">{{ ucfirst($energyUnit) }}</div>
                 </div>
                 <div class="total-item">
-                    <div class="total-value">{{ number_format($dailyTotals['kilojoules']) }}</div>
-                    <div class="total-label">Kilojoules</div>
+                    <div class="total-value">
+                        @if($energyUnit === 'calories')
+                            {{ number_format($dailyTotals['kilojoules']) }}
+                        @else
+                            {{ $dailyTotals['calories'] }}
+                        @endif
+                    </div>
+                    <div class="total-label">
+                        @if($energyUnit === 'calories')
+                            Kilojoules
+                        @else
+                            Calories
+                        @endif
+                    </div>
                 </div>
                 @if($dailyTotals['carbs'] > 0)
                 <div class="total-item">
@@ -476,7 +494,13 @@
                         </span>
                     </div>
                     <div class="food-calories">
-                        <span class="calories-value">{{ $log->total_calories }} cal</span>
+                        <span class="calories-value">
+                            @if($energyUnit === 'calories')
+                                {{ $log->total_calories }} cal
+                            @else
+                                {{ number_format($log->total_kilojoules) }} kJ
+                            @endif
+                        </span>
                     </div>
                 </div>
                 @endforeach
@@ -563,12 +587,17 @@
                 .then(response => response.json())
                 .then(foods => {
                     if (foods.length > 0) {
-                        resultsDiv.innerHTML = foods.map(food => `
-                            <div class="search-result" onclick="selectFood(${food.id}, '${food.name}', ${food.unit_number}, '${food.unit_type}')">
-                                <div class="search-result-name">${food.name}</div>
-                                <div class="search-result-details">${food.unit_number} ${food.unit_type} • ${Math.round(food.kilojoules / 4.184 * 10) / 10} cal</div>
-                            </div>
-                        `).join('');
+                        resultsDiv.innerHTML = foods.map(food => {
+                            const energyValue = '{{ $energyUnit }}' === 'calories' 
+                                ? Math.round(food.kilojoules / 4.184 * 10) / 10 + ' cal'
+                                : food.kilojoules + ' kJ';
+                            return `
+                                <div class="search-result" onclick="selectFood(${food.id}, '${food.name}', ${food.unit_number}, '${food.unit_type}')">
+                                    <div class="search-result-name">${food.name}</div>
+                                    <div class="search-result-details">${food.unit_number} ${food.unit_type} • ${energyValue}</div>
+                                </div>
+                            `;
+                        }).join('');
                         resultsDiv.style.display = 'block';
                     } else {
                         resultsDiv.innerHTML = '<div class="search-result">No foods found</div>';

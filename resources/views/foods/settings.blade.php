@@ -234,6 +234,31 @@
             background: #0f172a;
         }
 
+        .energy-unit-toggle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .energy-unit-labels {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .energy-label {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .energy-label.active {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
         @media (min-width: 640px) {
             .container {
                 max-width: 600px;
@@ -245,7 +270,7 @@
     <div class="container">
         <div class="header">
             <h1>Settings</h1>
-            <a href="{{ route('foods.daily') }}" class="back-btn">
+            <a href="{{ route('foods.daily', ['date' => $date]) }}" class="back-btn">
                 ← Back
             </a>
         </div>
@@ -264,6 +289,29 @@
                     <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()">
                     <span class="slider"></span>
                 </label>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Energy Unit</div>
+                    <div class="setting-description">Choose between calories and kilojoules for energy tracking</div>
+                </div>
+                <div class="energy-unit-toggle">
+                    <form id="energy-unit-form" action="{{ route('foods.settings.update') }}" method="POST" style="display: none;">
+                        @csrf
+                        <input type="hidden" name="energy_unit_value" id="energy-unit-value" value="{{ $energyUnit }}">
+                    </form>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="energy-unit-toggle" {{ $energyUnit === 'kilojoules' ? 'checked' : '' }} onchange="saveEnergyUnit()">
+                        <span class="slider"></span>
+                    </label>
+                    <div class="energy-unit-labels">
+                        <span class="energy-label {{ $energyUnit === 'calories' ? 'active' : '' }}" id="calories-label">Calories</span>
+                        <span class="energy-label {{ $energyUnit === 'kilojoules' ? 'active' : '' }}" id="kilojoules-label">Kilojoules</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -311,6 +359,27 @@
                 document.documentElement.removeAttribute('data-theme');
                 localStorage.setItem('darkMode', 'false');
             }
+        }
+
+        // Save energy unit setting automatically
+        function saveEnergyUnit() {
+            const isKilojoules = document.getElementById('energy-unit-toggle').checked;
+            const caloriesLabel = document.getElementById('calories-label');
+            const kilojoulesLabel = document.getElementById('kilojoules-label');
+            const energyUnit = isKilojoules ? 'kilojoules' : 'calories';
+            
+            // Update visual labels immediately
+            if (isKilojoules) {
+                caloriesLabel.classList.remove('active');
+                kilojoulesLabel.classList.add('active');
+            } else {
+                caloriesLabel.classList.add('active');
+                kilojoulesLabel.classList.remove('active');
+            }
+            
+            // Update the hidden form value and submit
+            document.getElementById('energy-unit-value').value = energyUnit;
+            document.getElementById('energy-unit-form').submit();
         }
 
         // Reset data confirmation
