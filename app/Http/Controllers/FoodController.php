@@ -17,7 +17,11 @@ class FoodController extends Controller
     {
         $date = $request->get('date', now()->format('Y-m-d'));
         $energyUnit = Setting::get('energy_unit', 'calories');
-        return view('foods.create', compact('energyUnit', 'date'));
+
+        // Get all foods for the table (DataTables handles pagination client-side)
+        $foods = Food::all();
+
+        return view('foods.create', compact('energyUnit', 'date', 'foods'));
     }
 
     /**
@@ -59,6 +63,52 @@ class FoodController extends Controller
         return redirect()->route('foods.create')
             ->with('success', 'Food added successfully!')
             ->with('food', $food);
+    }
+
+    /**
+     * Show a specific food item (for API)
+     */
+    public function show(Food $food)
+    {
+        return response()->json($food);
+    }
+
+    /**
+     * Update an existing food item
+     */
+    public function update(Request $request, Food $food)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'unit_number' => 'required|numeric|min:0.01',
+            'unit_type' => 'required|string|max:255',
+            'energy_value' => 'required|numeric|min:0.1',
+            'energy_unit' => 'required|in:calories,kilojoules',
+            'calories_value' => 'nullable|numeric|min:0.1',
+            'kilojoules_value' => 'nullable|numeric|min:0.1',
+            'carbs' => 'nullable|numeric|min:0',
+            'sugars' => 'nullable|numeric|min:0',
+            'protein' => 'nullable|numeric|min:0',
+        ], [
+            'energy_value.required' => 'Please enter an energy value in either calories or kilojoules.',
+            'energy_value.min' => 'Energy value must be at least 0.1.',
+        ]);
+
+        // Use the energy_value (which contains kilojoules from JavaScript conversion)
+        $kilojoules = round($validated['energy_value']);
+
+        $food->update([
+            'name' => $validated['name'],
+            'unit_number' => $validated['unit_number'],
+            'unit_type' => $validated['unit_type'],
+            'kilojoules' => $kilojoules,
+            'carbs' => $validated['carbs'],
+            'sugars' => $validated['sugars'],
+            'protein' => $validated['protein'],
+        ]);
+
+        return redirect()->route('foods.create')
+            ->with('success', 'Food updated successfully!');
     }
 
     /**

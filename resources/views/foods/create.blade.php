@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Food - Calorie Tracker</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <style>
         :root {
             --bg-primary: #f8fafc;
@@ -115,14 +117,14 @@
         }
 
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.75rem;
         }
 
         .form-group label {
             display: block;
             font-weight: 500;
             color: var(--text-primary);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
             font-size: 0.875rem;
         }
 
@@ -158,8 +160,8 @@
         }
 
         .optional-section {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
             border-top: 1px solid var(--border-color);
         }
 
@@ -270,7 +272,7 @@
         .energy-field label {
             font-size: 0.875rem;
             color: var(--text-secondary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.125rem;
             font-weight: 500;
         }
 
@@ -286,7 +288,7 @@
         .field-hint {
             font-size: 0.875rem;
             color: var(--text-muted);
-            margin-top: 0.5rem;
+            margin-top: 0.25rem;
             font-style: italic;
         }
 
@@ -317,7 +319,7 @@
         .food-field label {
             font-size: 0.875rem;
             color: var(--text-secondary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.125rem;
             font-weight: 500;
         }
 
@@ -456,9 +458,255 @@
         .macro-field label {
             font-size: 0.875rem;
             color: var(--text-secondary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.125rem;
             font-weight: 500;
         }
+
+        .foods-table-section {
+            margin-top: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .foods-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+        }
+
+        .foods-table th {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+        }
+
+        /* DataTables styling */
+        .dataTables_wrapper {
+            font-family: inherit;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_processing,
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-primary);
+        }
+
+        .dataTables_wrapper .dataTables_length select,
+        .dataTables_wrapper .dataTables_filter input {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            background: var(--bg-secondary);
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            margin: 0 0.125rem;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-color);
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--accent-color);
+            color: white !important;
+            border-color: var(--accent-color);
+        }
+
+        .foods-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .foods-table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .clickable-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .clickable-row:hover {
+            background: var(--bg-tertiary) !important;
+        }
+
+        .foods-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .food-name {
+            font-weight: 500;
+        }
+
+        .energy-value {
+            font-weight: 500;
+            color: var(--accent-color);
+        }
+
+        .date-added {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Right align numeric columns */
+        .foods-table td:nth-child(2), /* Qty */
+        .foods-table td:nth-child(4), /* Energy */
+        .foods-table td:nth-child(5), /* Carbs */
+        .foods-table td:nth-child(6), /* Sugars */
+        .foods-table td:nth-child(7)  /* Protein */ {
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .actions {
+            text-align: center;
+            width: 60px;
+        }
+
+        .edit-btn {
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover {
+            background: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .modal form {
+            padding: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
 
         @media (min-width: 640px) {
             .container {
@@ -510,7 +758,7 @@
                             <label for="unit_type">Unit</label>
                             <div class="combobox-container">
                                 <input type="text" id="unit_type" name="unit_type" value="{{ old('unit_type') }}" placeholder="bottle, slice, grams" required autocomplete="off">
-                                <button type="button" class="clear-btn" onclick="clearField('unit_type')" title="Clear field">✕</button>
+                                <button type="button" class="clear-btn" onclick="clearField('unit_type')" title="Clear field" tabindex="-1">✕</button>
                                 <div class="combobox-dropdown" id="unit-dropdown"></div>
                             </div>
                         </div>
@@ -518,7 +766,7 @@
                             <label for="name">Food Name</label>
                             <div class="input-with-clear">
                                 <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Pepsi, bread, chicken" required autofocus>
-                                <button type="button" class="clear-btn" onclick="clearField('name')" title="Clear field">✕</button>
+                                <button type="button" class="clear-btn" onclick="clearField('name')" title="Clear field" tabindex="-1">✕</button>
                             </div>
                         </div>
                     </div>
@@ -526,13 +774,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Energy <span class="required">*</span></label>
+                    {{-- <label>Energy <span class="required">*</span></label> --}}
                     <div class="energy-input-group">
                         <div class="energy-field">
                             <label for="calories_value">Calories</label>
                             <div class="input-with-clear">
                                 <input type="number" id="calories_value" name="calories_value" value="{{ old('calories_value') }}" min="0.1" step="0.1" placeholder="0">
-                                <button type="button" class="clear-btn" onclick="clearField('calories_value')" title="Clear field">✕</button>
+                                    <button type="button" class="clear-btn" onclick="clearField('calories_value')" title="Clear field" tabindex="-1">✕</button>
                             </div>
                         </div>
                         <div class="energy-separator">|</div>
@@ -540,7 +788,7 @@
                             <label for="kilojoules_value">Kilojoules</label>
                             <div class="input-with-clear">
                                 <input type="number" id="kilojoules_value" name="kilojoules_value" value="{{ old('kilojoules_value') }}" min="0.1" step="0.1" placeholder="0">
-                                <button type="button" class="clear-btn" onclick="clearField('kilojoules_value')" title="Clear field">✕</button>
+                                    <button type="button" class="clear-btn" onclick="clearField('kilojoules_value')" title="Clear field" tabindex="-1">✕</button>
                             </div>
                         </div>
                     </div>
@@ -562,14 +810,14 @@
                                     <label for="carbs">Carbs (g)</label>
                                     <div class="input-with-clear">
                                         <input type="number" id="carbs" name="carbs" value="{{ old('carbs') }}" step="0.1" min="0" placeholder="0">
-                                        <button type="button" class="clear-btn" onclick="clearField('carbs')" title="Clear field">✕</button>
+                                        <button type="button" class="clear-btn" onclick="clearField('carbs')" title="Clear field" tabindex="-1">✕</button>
                                     </div>
                                 </div>
                                 <div class="macro-field">
                                     <label for="sugars">Sugars (g)</label>
                                     <div class="input-with-clear">
                                         <input type="number" id="sugars" name="sugars" value="{{ old('sugars') }}" step="0.1" min="0" placeholder="0">
-                                        <button type="button" class="clear-btn" onclick="clearField('sugars')" title="Clear field">✕</button>
+                                        <button type="button" class="clear-btn" onclick="clearField('sugars')" title="Clear field" tabindex="-1">✕</button>
                                     </div>
                                 </div>
                             </div>
@@ -579,7 +827,7 @@
                             <label for="protein">Protein (g)</label>
                             <div class="input-with-clear">
                                 <input type="number" id="protein" name="protein" value="{{ old('protein') }}" step="0.1" min="0" placeholder="0">
-                                <button type="button" class="clear-btn" onclick="clearField('protein')" title="Clear field">✕</button>
+                                <button type="button" class="clear-btn" onclick="clearField('protein')" title="Clear field" tabindex="-1">✕</button>
                             </div>
                         </div>
                     </div>
@@ -590,7 +838,162 @@
 
             {{-- <a href="{{ route('foods.daily') }}" class="btn btn-secondary">View Daily Tracking</a> --}}
         </div>
+
+        <!-- Existing Foods Table -->
+        <div class="foods-table-section">
+            <div class="section-header">
+                <h2>Existing Foods</h2>
+                <p>All foods in your database</p>
+            </div>
+            
+            @if($foods->count() > 0)
+                <div class="table-container">
+                    <table class="foods-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Qty</th>
+                                <th>Unit</th>
+                                <th>{{ $energyUnit === 'calories' ? 'Cal' : 'kJ' }}</th>
+                                <th>Carbs</th>
+                                <th>Sugars</th>
+                                <th>Protein</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($foods as $food)
+                                <tr class="clickable-row" onclick="openEditModal({{ $food->id }})" title="Click to edit food">
+                                    <td class="food-name">{{ $food->name }}</td>
+                                    <td>{{ $food->unit_number }}</td>
+                                    <td>{{ $food->unit_type }}</td>
+                                    <td class="energy-value">
+                                        @if($energyUnit === 'calories')
+                                            {{ round($food->kilojoules / 4.184, 1) }}
+                                        @else
+                                            {{ $food->kilojoules }}
+                                        @endif
+                                    </td>
+                                    <td>{{ $food->carbs ?? '-' }}</td>
+                                    <td>{{ $food->sugars ?? '-' }}</td>
+                                    <td>{{ $food->protein ?? '-' }}</td>
+                                    <td class="actions">
+                                        <button class="edit-btn" onclick="event.stopPropagation(); openEditModal({{ $food->id }})" title="Edit food">
+                                            ✏️
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="empty-state">
+                    <p>No foods added yet. Create your first food item above!</p>
+                </div>
+            @endif
+        </div>
+
+        <!-- Edit Food Modal -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Food</h2>
+                    <button class="close-btn" onclick="closeEditModal()">&times;</button>
+                </div>
+                <form id="editForm" action="{{ route('foods.update', 0) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    
+                    <div class="form-group">
+                        <label>Food Details <span class="required">*</span></label>
+                        <div class="food-details-row">
+                            <div class="food-field">
+                                <label for="edit_unit_number">Number</label>
+                                <input type="number" id="edit_unit_number" name="unit_number" step="0.01" min="0.01" placeholder="1" required>
+                            </div>
+                            <div class="food-field">
+                                <label for="edit_unit_type">Unit</label>
+                                <div class="combobox-container">
+                                    <input type="text" id="edit_unit_type" name="unit_type" placeholder="bottle, slice, grams" required autocomplete="off">
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_unit_type')" title="Clear field" tabindex="-1">✕</button>
+                                    <div class="combobox-dropdown" id="edit-unit-dropdown"></div>
+                                </div>
+                            </div>
+                            <div class="food-field">
+                                <label for="edit_name">Food Name</label>
+                                <div class="input-with-clear">
+                                    <input type="text" id="edit_name" name="name" placeholder="Pepsi, bread, chicken" required>
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_name')" title="Clear field" tabindex="-1">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-hint">Example: 1 bottle of Pepsi</div>
+                    </div>
+
+                    <div class="form-group">
+                        {{-- <label>Energy <span class="required">*</span></label> --}}
+                        <div class="energy-input-group">
+                            <div class="energy-field">
+                                <label for="edit_calories_value">Calories</label>
+                                <div class="input-with-clear">
+                                    <input type="number" id="edit_calories_value" name="calories_value" min="0.1" step="0.1" placeholder="0">
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_calories_value')" title="Clear field" tabindex="-1">✕</button>
+                                </div>
+                            </div>
+                            <div class="energy-separator">|</div>
+                            <div class="energy-field">
+                                <label for="edit_kilojoules_value">Kilojoules</label>
+                                <div class="input-with-clear">
+                                    <input type="number" id="edit_kilojoules_value" name="kilojoules_value" min="0.1" step="0.1" placeholder="0">
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_kilojoules_value')" title="Clear field" tabindex="-1">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Hidden field to store the final kilojoules value for database -->
+                        <input type="hidden" id="edit_energy_value" name="energy_value">
+                        <input type="hidden" id="edit_energy_unit" name="energy_unit" value="kilojoules">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Macronutrients</label>
+                        <div class="macros-row">
+                            <div class="macro-field">
+                                <label for="edit_carbs">Carbs</label>
+                                <div class="input-with-clear">
+                                    <input type="number" id="edit_carbs" name="carbs" step="0.1" min="0" placeholder="0">
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_carbs')" title="Clear field" tabindex="-1">✕</button>
+                                </div>
+                            </div>
+                            <div class="macro-field">
+                                <label for="edit_sugars">Sugars</label>
+                                <div class="input-with-clear">
+                                    <input type="number" id="edit_sugars" name="sugars" step="0.1" min="0" placeholder="0">
+                                    <button type="button" class="clear-btn" onclick="clearField('edit_sugars')" title="Clear field" tabindex="-1">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_protein">Protein</label>
+                            <div class="input-with-clear">
+                                <input type="number" id="edit_protein" name="protein" step="0.1" min="0" placeholder="0">
+                                <button type="button" class="clear-btn" onclick="clearField('edit_protein')" title="Clear field" tabindex="-1">✕</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Food</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
+
+    <!-- jQuery and DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 
     <script>
         // Initialize dark mode from localStorage (default to dark mode)
@@ -664,6 +1067,46 @@
         // Add event listeners for real-time conversion
         document.getElementById('calories_value').addEventListener('input', updateEnergyConversion);
         document.getElementById('kilojoules_value').addEventListener('input', updateEnergyConversion);
+
+        // Add event listeners for modal energy conversion
+        document.getElementById('edit_calories_value').addEventListener('input', updateEditEnergyConversion);
+        document.getElementById('edit_kilojoules_value').addEventListener('input', updateEditEnergyConversion);
+
+        // Energy conversion for edit modal
+        function updateEditEnergyConversion() {
+            const caloriesInput = document.getElementById('edit_calories_value');
+            const kilojoulesInput = document.getElementById('edit_kilojoules_value');
+            const hiddenEnergyValue = document.getElementById('edit_energy_value');
+            
+            // Get the current values
+            const calories = parseFloat(caloriesInput.value) || 0;
+            const kilojoules = parseFloat(kilojoulesInput.value) || 0;
+            
+            // Determine which field was just updated by checking which one has focus
+            const activeElement = document.activeElement;
+            
+            if (activeElement === caloriesInput && calories > 0) {
+                // User is typing in calories field
+                const convertedKilojoules = convertCaloriesToKilojoules(calories);
+                kilojoulesInput.value = convertedKilojoules;
+                hiddenEnergyValue.value = convertedKilojoules;
+            } else if (activeElement === kilojoulesInput && kilojoules > 0) {
+                // User is typing in kilojoules field
+                const convertedCalories = convertKilojoulesToCalories(kilojoules);
+                caloriesInput.value = convertedCalories;
+                hiddenEnergyValue.value = kilojoules;
+            } else if (calories > 0 && kilojoules === 0) {
+                // Calories field has value but kilojoules is empty
+                const convertedKilojoules = convertCaloriesToKilojoules(calories);
+                kilojoulesInput.value = convertedKilojoules;
+                hiddenEnergyValue.value = convertedKilojoules;
+            } else if (kilojoules > 0 && calories === 0) {
+                // Kilojoules field has value but calories is empty
+                const convertedCalories = convertKilojoulesToCalories(kilojoules);
+                caloriesInput.value = convertedCalories;
+                hiddenEnergyValue.value = kilojoules;
+            }
+        }
 
         // Combobox functionality for unit types
         let unitDropdown = null;
@@ -800,9 +1243,79 @@
             }
         }
 
+        // Initialize DataTables
+        function initDataTable() {
+            if (document.querySelector('.foods-table')) {
+                $('.foods-table').DataTable({
+                    "pageLength": 10,
+                    "lengthMenu": [5, 10, 25, 50],
+                    "order": [[0, "desc"]], // Sort by first column (Food Name) descending by default
+                    "columnDefs": [
+                        { "orderable": true, "targets": "_all" }
+                    ],
+                    "language": {
+                        "search": "Search foods:",
+                        "lengthMenu": "Show _MENU_ foods per page",
+                        "info": "Showing _START_ to _END_ of _TOTAL_ foods",
+                        "infoEmpty": "No foods available",
+                        "infoFiltered": "(filtered from _MAX_ total foods)"
+                    }
+                });
+            }
+        }
+
+        // Modal functionality
+        function openEditModal(foodId) {
+            // Fetch food data
+            fetch(`/foods/${foodId}`)
+                .then(response => response.json())
+                .then(food => {
+                    // Populate form fields
+                    document.getElementById('edit_name').value = food.name;
+                    document.getElementById('edit_unit_number').value = food.unit_number;
+                    document.getElementById('edit_unit_type').value = food.unit_type;
+                    
+                    // Convert kilojoules to calories for display
+                    const calories = Math.round(food.kilojoules / 4.184 * 10) / 10;
+                    document.getElementById('edit_calories_value').value = calories;
+                    document.getElementById('edit_kilojoules_value').value = food.kilojoules;
+                    document.getElementById('edit_energy_value').value = food.kilojoules;
+                    
+                    // Populate macronutrients
+                    document.getElementById('edit_carbs').value = food.carbs || '';
+                    document.getElementById('edit_sugars').value = food.sugars || '';
+                    document.getElementById('edit_protein').value = food.protein || '';
+                    
+                    // Update form action URL
+                    document.getElementById('editForm').action = `/foods/${foodId}`;
+                    
+                    // Show modal
+                    document.getElementById('editModal').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                })
+                .catch(error => {
+                    console.error('Error fetching food data:', error);
+                    alert('Error loading food data. Please try again.');
+                });
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+
         // Initialize combobox when page loads
         document.addEventListener('DOMContentLoaded', function() {
             initUnitCombobox();
+            initDataTable();
         });
 
         // Auto-focus on food name field
