@@ -16,4 +16,6 @@ Route::prefix('foods')->name('foods.')->group(function () {
     Route::get('/units', [FoodController::class, 'getUnits'])->name('units');
     Route::get('/settings', [FoodController::class, 'settings'])->name('settings');
     Route::post('/settings', [FoodController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/{food}', [FoodController::class, 'show'])->name('show');
+    Route::put('/{food}', [FoodController::class, 'update'])->name('update');
 });
