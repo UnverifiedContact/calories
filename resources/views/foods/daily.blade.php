@@ -230,12 +230,113 @@
             text-align: right;
             margin-left: 1rem;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .calories-value {
             font-size: 0.875rem;
             font-weight: 600;
             color: var(--accent-color);
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            width: 24px;
+            height: 24px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .delete-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+        }
+
+        .delete-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-modal-content {
+            background: var(--bg-secondary);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .delete-modal-header {
+            margin-bottom: 1rem;
+        }
+
+        .delete-modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .delete-modal-message {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .delete-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .delete-modal-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .delete-modal-btn-cancel {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .delete-modal-btn-cancel:hover {
+            background: var(--border-color);
+        }
+
+        .delete-modal-btn-confirm {
+            background: #ef4444;
+            color: white;
+        }
+
+        .delete-modal-btn-confirm:hover {
+            background: #dc2626;
         }
 
         .empty-state {
@@ -501,6 +602,7 @@
                                 {{ number_format($log->total_kilojoules) }} kJ
                             @endif
                         </span>
+                        <button class="delete-btn" onclick="deleteFoodLog({{ $log->id }})" title="Remove this food entry">-</button>
                     </div>
                 </div>
                 @endforeach
@@ -543,6 +645,22 @@
 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Add to Log</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="delete-modal" id="delete-modal">
+        <div class="delete-modal-content">
+            <div class="delete-modal-header">
+                <div class="delete-modal-title">Remove Food Entry</div>
+                <div class="delete-modal-message">
+                    Are you sure you want to remove this food entry from your log? This action cannot be undone.
+                </div>
+            </div>
+            <div class="delete-modal-actions">
+                <button class="delete-modal-btn delete-modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="delete-modal-btn delete-modal-btn-confirm" onclick="confirmDelete()">Remove</button>
+            </div>
         </div>
     </div>
 
@@ -647,10 +765,57 @@
             }
         });
 
+        // Close delete modal when clicking outside
+        document.getElementById('delete-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+
         // Initialize dark mode on page load
         document.addEventListener('DOMContentLoaded', function() {
             initDarkMode();
         });
+
+        let currentFoodLogId = null;
+
+        function deleteFoodLog(foodLogId) {
+            currentFoodLogId = foodLogId;
+            document.getElementById('delete-modal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.remove('show');
+            currentFoodLogId = null;
+        }
+
+        function confirmDelete() {
+            if (currentFoodLogId) {
+                fetch(`{{ url('foods/log') }}/${currentFoodLogId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        throw new Error(`Server error: ${response.status}`);
+                    }
+                })
+                .then(data => {
+                    console.log('Success:', data);
+                    closeDeleteModal();
+                    window.location.reload();
+                })
+                .catch(error => {
+                    console.error('Error deleting food entry:', error);
+                    alert('Failed to remove food entry. Please try again.');
+                });
+            }
+        }
     </script>
 </body>
 </html>

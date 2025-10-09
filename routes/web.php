@@ -12,6 +12,7 @@ Route::prefix('foods')->name('foods.')->group(function () {
     Route::post('/add', [FoodController::class, 'store'])->name('store');
     Route::get('/daily', [FoodController::class, 'daily'])->name('daily');
     Route::post('/log', [FoodController::class, 'log'])->name('log');
+    Route::delete('/log/{foodLog}', [FoodController::class, 'deleteLog'])->name('log.delete');
     Route::get('/search', [FoodController::class, 'search'])->name('search');
     Route::get('/units', [FoodController::class, 'getUnits'])->name('units');
     Route::get('/settings', [FoodController::class, 'settings'])->name('settings');

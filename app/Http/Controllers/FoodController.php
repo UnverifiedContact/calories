@@ -156,6 +156,22 @@ class FoodController extends Controller
     }
 
     /**
+     * Delete a food log entry
+     */
+    public function deleteLog(Request $request, FoodLog $foodLog)
+    {
+        $date = $foodLog->consumed_at->format('Y-m-d');
+        $foodLog->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Food entry removed successfully!']);
+        }
+
+        return redirect()->route('foods.daily', ['date' => $date])
+            ->with('success', 'Food entry removed successfully!');
+    }
+
+    /**
      * Get existing foods for quick selection
      */
     public function search(Request $request)
